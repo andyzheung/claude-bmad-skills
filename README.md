@@ -36,13 +36,19 @@ cp -r claude-bmad-skills/skills/* ~/.claude/skills/
 
 ### Skill Overview
 
-| Skill | Execution Mode | Pipeline | Isolation |
-|-------|---------------|----------|-----------|
-| bmad-story-pipeline | Subagent | Configurable | None |
-| bmad-story-pipeline-worktree | Subagent | Configurable | Worktree |
-| bmad-epic-pipeline-worktree | Batch | Configurable | Worktree |
+| Skill | BMAD Module | Execution Mode | Pipeline | Isolation |
+|-------|-------------|---------------|----------|-----------|
+| bmad-story-pipeline | BMM | Subagent | Configurable | None |
+| bmad-story-pipeline-worktree | BMM | Subagent | Configurable | Worktree |
+| bmad-epic-pipeline-worktree | BMM | Batch | Configurable | Worktree |
+| gds-story-pipeline-worktree | GDS | Subagent | Configurable | Worktree |
+| gds-epic-pipeline-worktree | GDS | Batch | Configurable | Worktree |
 
 > 💡 **Recommended**: Use `bmad-story-pipeline` or `bmad-story-pipeline-worktree` for configurable workflow.
+>
+> 🎮 **Game projects**: Use the `gds-*` skills. They drive the
+> [BMad Game Dev Studio](https://github.com/bmad-code-org/bmad-module-game-dev-studio)
+> module's `/gds-*` workflows. GDS and BMM are parallel modules — do not mix their commands.
 
 ---
 
@@ -124,6 +130,53 @@ Deliver entire Epic using configurable pipeline in isolated worktrees.
 
 ---
 
+### gds-story-pipeline-worktree
+
+Run a configurable **BMad Game Dev Studio** pipeline for one story in an isolated worktree.
+
+```bash
+/gds-story-pipeline-worktree 1-2-camera-follow
+/gds-story-pipeline-worktree 1-2      # prefix, expanded when unique
+/gds-story-pipeline-worktree          # auto-select
+```
+
+**Default pipeline:**
+1. `/gds-create-story`
+2. `/gds-test-design`
+3. `/gds-dev-story`
+4. `/gds-code-review`
+5. `/gds-test-review`
+
+**Features:**
+- Worktree isolation, branch `feature/gds-story-{KEY}` (module-prefixed to avoid colliding
+  with the BMM pipeline)
+- Autonomous decision rules constrain what subagents decide on your behalf
+- Every autonomous decision is reported in the final delivery report
+
+---
+
+### gds-epic-pipeline-worktree
+
+Deliver an entire GDS Epic, with readiness pre-flight and retrospective post-flight.
+
+```bash
+/gds-epic-pipeline-worktree 3
+/gds-epic-pipeline-worktree           # auto-select
+```
+
+**Execution logic:**
+1. `/gds-check-implementation-readiness` — stop if the epic's design docs have gaps
+2. Collect incomplete stories, mark the epic `in-progress`
+3. Run `/gds-story-pipeline-worktree` for each, sequentially
+4. Mark the epic `done`
+5. `/gds-retrospective` — mark the retrospective `done`
+
+Steps 1 and 5 are configurable in `references/epic-steps.md`.
+
+📖 Full documentation: [ref-doc/gds-pipeline-skills/](ref-doc/gds-pipeline-skills/README.md)
+
+---
+
 ## Directory Structure
 
 ```
@@ -134,6 +187,12 @@ claude-bmad-skills/
 ├── .claude-plugin/
 │   ├── marketplace.json
 │   └── plugin.json
+├── ref-doc/
+│   └── gds-pipeline-skills/
+│       ├── README.md
+│       ├── usage-guide.md
+│       ├── authoring-guide.md
+│       └── gds-workflow-map.md
 └── skills/
     ├── bmad-story-pipeline/
     │   ├── SKILL.md
@@ -141,18 +200,34 @@ claude-bmad-skills/
     ├── bmad-story-pipeline-worktree/
     │   ├── SKILL.md
     │   └── references/workflow-steps.md
-    └── bmad-epic-pipeline-worktree/
-        └── SKILL.md
+    ├── bmad-epic-pipeline-worktree/
+    │   └── SKILL.md
+    ├── gds-story-pipeline-worktree/
+    │   ├── SKILL.md
+    │   └── references/
+    │       ├── workflow-steps.md
+    │       └── sprint-status.md
+    └── gds-epic-pipeline-worktree/
+        ├── SKILL.md
+        └── references/epic-steps.md
 ```
 
 ## Choosing the Right Skill
 
-**For single story:**
-- 🌟 **Recommended**: `bmad-story-pipeline` or `bmad-story-pipeline-worktree` (configurable workflow)
+**First, pick the module.** BMAD v6 is modular and each module has its own command prefix.
+Game projects using BMad Game Dev Studio need the `gds-*` skills; everything else uses the
+`bmad-*` skills. The two are parallel, not layered.
+
+**BMM projects — single story:**
+- 🌟 **Recommended**: `bmad-story-pipeline` or `bmad-story-pipeline-worktree`
 - Need worktree isolation? → `bmad-story-pipeline-worktree`
 
-**For entire Epic:**
-- 🌟 **Recommended**: `bmad-epic-pipeline-worktree` (configurable workflow)
+**BMM projects — entire Epic:**
+- 🌟 **Recommended**: `bmad-epic-pipeline-worktree`
+
+**GDS (game) projects:**
+- Single story → `gds-story-pipeline-worktree`
+- Entire Epic → `gds-epic-pipeline-worktree`
 
 ## Contributing
 

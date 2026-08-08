@@ -10,10 +10,10 @@
     {
       "name": "bmad-skills",
       "source": "./",
-      "description": "BMAD methodology skills - configurable pipeline for story delivery",
+      "description": "BMAD methodology skills - configurable pipeline for story and epic delivery (BMM and Game Dev Studio modules)",
       "homepage": "https://github.com/terryso/claude-bmad-skills",
       "license": "MIT",
-      "keywords": ["bmad", "agile", "ai-driven", "pipeline", "skills"]
+      "keywords": ["bmad", "agile", "ai-driven", "pipeline", "skills", "game-dev", "gds"]
     }
   ]
 }
